@@ -1,0 +1,41 @@
+/* tailwind-local.css — substitui o CDN do Tailwind neste projeto */
+.flex {
+  display: flex;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.items-end {
+  align-items: flex-end;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.flex-grow {
+  flex-grow: 1;
+}
+
+.border-b {
+  border-bottom-width: 1px;
+}
+
+.border-dotted {
+  border-bottom-style: dotted;
+}
+
+.border-\[\#7d6233\] {
+  border-color: #7d6233;
+}
+
+.mx-2 {
+  margin-left: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+.mb-1 {
+  margin-bottom: 0.25rem;
+}

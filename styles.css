@@ -1,0 +1,857 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure,
+blockquote,
+ul {
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.author-label {
+  font-size: 2.4cqw;
+  letter-spacing: 0.4cqw;
+  text-transform: uppercase;
+  color: #dfc286;
+  display: block;
+  margin-bottom: 1.2cqw;
+}
+
+.author-name {
+  display: block;
+  font-family: "Playfair Display", serif;
+  font-size: 3.6cqw;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f5e9c8;
+  text-align: center;
+  max-width: 54cqw;
+  margin: 0 auto;
+}
+
+:root {
+  --chrome-h: 92px;
+  --book-ratio: 1.4545;
+}
+
+body.controls-minimized {
+  --chrome-h: 52px;
+}
+
+@media (max-width: 540px) {
+  :root {
+    --chrome-h: 116px;
+    --book-ratio: 0.7272;
+  }
+
+  body.controls-minimized {
+    --chrome-h: 48px;
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --chrome-h: 52px;
+    --book-ratio: 0.7272;
+  }
+
+  body.controls-minimized {
+    --chrome-h: 40px;
+  }
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  background-color: #181513;
+  background-image: radial-gradient(
+    circle at center,
+    #2a2520 0%,
+    #12100e 100%
+  );
+  font-family: "Lora", serif;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  height: 100dvh;
+  gap: 8px;
+  overflow: hidden;
+  color: #2b1f1a;
+}
+
+/* Book Container */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* PageFlip requires specific wrapper rules */
+.flip-book {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  display: none; /* Hidden until loaded to prevent unstyled flash */
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: min(
+    1000px,
+    calc((100dvh - var(--chrome-h)) * var(--book-ratio))
+  ) !important;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 540px) {
+  .flip-book {
+    max-width: min(
+      100%,
+      calc((100dvh - var(--chrome-h)) * var(--book-ratio))
+    ) !important;
+  }
+}
+
+/* General Page Styling */
+.page {
+  container-type: size;
+  background-color: #f6f1ea;
+  /* SVG Noise for aged paper texture */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(180, 165, 148, 0.16) 0%,
+      transparent 5%,
+      transparent 95%,
+      rgba(180, 165, 148, 0.16) 100%
+    ),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+  overflow: hidden;
+  border: solid 1px #c4b5a3;
+}
+
+/* The Hard Cover */
+.page[data-density="hard"] {
+  background-color: #421915; /* Deep Burgundy Leather look */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E");
+  border: 2px solid #240c0a;
+}
+
+/* Hard Cover Details */
+.page.cover-front {
+  border-radius: 2px 10px 10px 2px;
+}
+
+.page.cover-back {
+  border-radius: 10px 2px 2px 10px;
+}
+
+/* Book spine shadow effect */
+.page.--left {
+  border-right: 0;
+  box-shadow: inset -7px 0 15px -7px rgba(0, 0, 0, 0.4);
+}
+
+.page.--right {
+  border-left: 0;
+  box-shadow: inset 7px 0 15px -7px rgba(0, 0, 0, 0.4);
+}
+
+.page.--right.hard {
+  border-left: 1px solid #240c0a;
+}
+
+.page.--left.hard {
+  border-right: 1px solid #240c0a;
+}
+
+/* Content Wrapper */
+.page-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 4.6cqw 6cqw 8cqw 6cqw;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(125, 98, 51, 0.35) transparent;
+}
+
+.guarda-page {
+  justify-content: center;
+  align-items: center;
+  opacity: 0.35;
+}
+
+/* Typography */
+h1,
+h2,
+h3,
+.book-title {
+  font-family: "Playfair Display", serif;
+  color: #1f1612;
+}
+
+.cover-content {
+  color: #f5e9c8;
+  text-align: center;
+  width: calc(100% - 6cqw);
+  height: calc(100% - 6cqw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 3px double #dfc286;
+  margin: 3cqw;
+  padding: 4.5cqw 4cqw;
+  overflow: hidden;
+}
+
+.cover-content--borderless {
+  border: none;
+}
+
+.cover-title {
+  font-size: 6.2cqw;
+  line-height: 1.2;
+  margin-bottom: 3.5cqw;
+  color: #f5e9c8;
+  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.cover-rule {
+  width: 10cqw;
+  height: 1px;
+  background: #dfc286;
+  margin: 3.5cqw 0;
+}
+
+.cover-author {
+  margin-top: auto;
+  padding-bottom: 2cqw;
+  width: 100%;
+}
+
+.guarda-icon {
+  width: 20cqw;
+  height: 20cqw;
+}
+
+.toc-title {
+  font-size: 4.8cqw;
+  text-align: center;
+}
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 2.5cqw;
+  font-size: 3.1cqw;
+  line-height: 2;
+  color: #2b1f1a;
+}
+
+.handwriting {
+  font-family: "Caveat", cursive;
+  font-size: 4.4cqw;
+  color: #123c52; /* High-contrast ink blue */
+  transform: rotate(-1.5deg);
+}
+
+p {
+  text-indent: 2.6cqw;
+  margin-bottom: 1.25cqw;
+  line-height: 1.44;
+  text-align: justify;
+  font-size: 2.72cqw;
+  color: #2b1f1a;
+}
+
+.page-content > p:last-of-type {
+  margin-bottom: 1.4cqw;
+}
+
+.page-number {
+  position: absolute;
+  bottom: 2.8cqw;
+  font-size: 2.3cqw;
+  line-height: 1;
+  color: #594a3f; /* WCAG AA/AAA on #f6f1ea */
+  font-family: "Playfair Display", serif;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.page.--left .page-number {
+  left: 5.6cqw;
+}
+
+.page.--right .page-number {
+  right: 5.6cqw;
+}
+
+/* UI Controls Bar outside the book flow (never covers diary content) */
+.controls-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  z-index: 10;
+  max-width: 100%;
+}
+
+.controls-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  align-items: center;
+  max-width: 100%;
+}
+
+body.controls-minimized .controls-main {
+  display: none;
+}
+
+.btn {
+  background: transparent;
+  color: #e2c78d; /* High contrast on dark bg */
+  border: 1px solid #e2c78d;
+  padding: 7px 15px;
+  border-radius: 20px;
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  background: #e2c78d;
+  color: #181513;
+}
+
+.btn:focus-visible {
+  outline: 2px solid #f5e9c8;
+  outline-offset: 3px;
+}
+
+.btn-select {
+  background-color: #1e1a16;
+  color: #f5e9c8;
+  font-style: normal;
+  padding-right: 26px;
+  max-width: 250px;
+  text-overflow: ellipsis;
+}
+
+.btn-select option {
+  background-color: #1e1a16;
+  color: #f5e9c8;
+  font-style: normal;
+}
+
+.btn-toggle {
+  font-style: normal;
+  font-size: 12px;
+  padding: 5px 14px;
+  opacity: 0.92;
+}
+
+.hint {
+  color: #d4c5b5; /* High contrast on dark bg */
+  font-size: 13px;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.print-sheet {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .hint {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: max(6px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    gap: 5px;
+  }
+  .controls-bar {
+    width: 100%;
+    max-width: 440px;
+    gap: 5px;
+  }
+  .controls-main {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      "select select select"
+      "prev pdf next";
+    width: 100%;
+    gap: 5px;
+  }
+  body.controls-minimized .controls-main {
+    display: none;
+  }
+  #page-select {
+    grid-area: select;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 24px 6px 12px;
+    font-size: 12.5px;
+  }
+  #btn-prev {
+    grid-area: prev;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  #btn-export-pdf {
+    grid-area: pdf;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+  #btn-next {
+    grid-area: next;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .btn-toggle {
+    min-height: 30px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+  }
+  .page-content {
+    padding: 3.6cqw 4.6cqw 6.8cqw 4.6cqw;
+  }
+  .chapter-header {
+    padding-bottom: 1cqw;
+    margin-bottom: 1.7cqw;
+  }
+  .chapter-header h2 {
+    font-size: 5.1cqw;
+  }
+  .chapter-num {
+    font-size: 2.35cqw;
+  }
+  p {
+    font-size: 2.98cqw;
+    line-height: 1.4;
+    text-indent: 2cqw;
+    margin-bottom: 1cqw;
+  }
+  .page-content > p:last-of-type {
+    margin-bottom: 1.1cqw;
+  }
+  .sketch-figure {
+    width: 96%;
+    padding: 1.2cqw 1.6cqw 1cqw 1.6cqw;
+  }
+  .sketch-figure svg {
+    max-height: 12.2cqw;
+  }
+  .sketch-caption {
+    font-size: 3.2cqw;
+    margin-top: 0.7cqw;
+  }
+  .page-number {
+    bottom: 2.2cqw;
+    font-size: 2.55cqw;
+  }
+  .page.--left .page-number {
+    left: 4.6cqw;
+  }
+  .page.--right .page-number {
+    right: 4.6cqw;
+  }
+  .toc-title {
+    font-size: 5.1cqw;
+  }
+  .toc-list {
+    font-size: 3.4cqw;
+    line-height: 2.05;
+  }
+  .quotes-page {
+    padding: 3cqw 4.5cqw 6.5cqw 4.5cqw;
+  }
+  .quote-text {
+    font-size: 3.1cqw;
+    line-height: 1.15;
+  }
+  .quote-author {
+    font-size: 2.2cqw;
+  }
+  .author-label {
+    font-size: 2.6cqw;
+  }
+  .author-name {
+    font-size: 3.9cqw;
+    max-width: 66cqw;
+  }
+  .cover-title {
+    font-size: 6.5cqw;
+  }
+  .back-quote {
+    font-size: 4.3cqw;
+    margin: 0 4cqw;
+  }
+  .back-footer {
+    font-size: 2.6cqw;
+  }
+
+  /* Altura extra quando aberto em celular retrato com tela alta (360x800, 390x844, 412x915, 430x932) */
+  .is-tall-mobile p {
+    font-size: 3.25cqw;
+    line-height: 1.42;
+  }
+  .is-tall-mobile .chapter-header h2 {
+    font-size: 5.3cqw;
+  }
+  .is-tall-mobile .chapter-num {
+    font-size: 2.45cqw;
+  }
+  .is-tall-mobile .sketch-figure svg {
+    max-height: 13.5cqw;
+  }
+  .is-tall-mobile .sketch-caption {
+    font-size: 3.4cqw;
+  }
+  .is-tall-mobile .toc-list {
+    font-size: 3.65cqw;
+    line-height: 2.15;
+  }
+  .is-tall-mobile .quote-text {
+    font-size: 3.3cqw;
+    line-height: 1.18;
+  }
+  .is-tall-mobile .quote-author {
+    font-size: 2.35cqw;
+  }
+}
+
+@media (max-height: 500px) {
+  body {
+    padding: max(4px, env(safe-area-inset-top))
+      max(10px, env(safe-area-inset-right))
+      max(4px, env(safe-area-inset-bottom))
+      max(10px, env(safe-area-inset-left));
+    gap: 4px;
+  }
+  .btn {
+    min-height: 32px;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+  .hint {
+    display: none;
+  }
+}
+
+/* Sketch / Figure Card Styling */
+.sketch-figure {
+  background: rgba(255, 253, 249, 0.88);
+  border: 1px dashed #8c7456;
+  border-radius: 4px;
+  padding: 1.4cqw 2cqw 1.1cqw 2cqw;
+  margin: auto auto 0 auto;
+  width: 92%;
+  text-align: center;
+  box-shadow: 1px 2px 6px rgba(43, 31, 26, 0.08);
+  flex-shrink: 0;
+}
+
+.sketch-figure svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 13.5cqw;
+  width: auto;
+  height: auto;
+}
+
+.sketch-caption {
+  font-family: "Caveat", cursive;
+  font-size: 3cqw;
+  color: #42332a; /* High contrast */
+  margin-top: 0.9cqw;
+  line-height: 1.12;
+}
+
+.chapter-header {
+  border-bottom: 1px dashed #7d6233;
+  padding-bottom: 1.2cqw;
+  margin-bottom: 2.2cqw;
+}
+
+.chapter-header h2 {
+  font-size: 4.8cqw;
+  line-height: 1.15;
+}
+
+.chapter-num {
+  display: block;
+  font-size: 2.1cqw;
+  line-height: 1.2;
+  margin-bottom: 0.3cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.38cqw;
+  color: #594a3f; /* WCAG AA/AAA */
+  font-weight: 500;
+}
+
+/* Quotes Page (Page 20) */
+.quotes-page {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3.5cqw 5cqw 7.5cqw 5cqw;
+}
+
+.quotes-mark {
+  font-family: "Playfair Display", serif;
+  font-size: 5.5cqw;
+  line-height: 0.5;
+  color: #7d6233;
+  margin-bottom: 1.4cqw;
+}
+
+.quotes-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqw;
+  width: 100%;
+}
+
+.quote-text {
+  margin: 0;
+  font-size: 2.75cqw;
+  line-height: 1.12;
+  color: #123c52;
+  transform: rotate(-0.6deg);
+}
+
+.quote-author {
+  text-indent: 0;
+  text-align: center;
+  font-family: "Playfair Display", serif;
+  font-size: 1.9cqw;
+  line-height: 1.2;
+  font-style: italic;
+  color: #594a3f;
+  margin: 0.2cqw 0 0 0;
+}
+
+.quote-divider {
+  width: 5.5cqw;
+  height: 1px;
+  background: #7d6233;
+  opacity: 0.55;
+  margin: 0.5cqw auto;
+}
+
+/* Back Cover (Page 22) */
+.back-quote {
+  font-size: 4cqw;
+  line-height: 1.45;
+  font-style: italic;
+  color: #f5e9c8;
+  font-family: "Playfair Display", serif;
+  margin: 0 5cqw;
+  text-indent: 0;
+  text-align: center;
+}
+
+.back-rule {
+  width: 6cqw;
+  height: 1px;
+  background: #dfc286;
+  margin-top: 7cqw;
+}
+
+.back-footer {
+  font-size: 2.4cqw;
+  color: #dfc286;
+  margin-top: 3cqw;
+  text-transform: uppercase;
+  letter-spacing: 0.4cqw;
+  text-indent: 0;
+  text-align: center;
+}
+
+/* Estilos para exportação em PDF / Impressão */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  .container,
+  .controls-bar {
+    display: none !important;
+  }
+
+  .print-sheet {
+    display: block !important;
+    width: 100%;
+    color: #1f1612;
+    font-family: "Lora", serif;
+  }
+
+  .print-page {
+    page-break-after: always;
+    break-after: page;
+    padding-bottom: 6mm;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-page .chapter-header {
+    border-bottom: 1px dashed #7d6233;
+    padding-bottom: 4mm;
+    margin-bottom: 5mm;
+  }
+
+  .print-page .chapter-num {
+    font-size: 9pt;
+    letter-spacing: 1.5pt;
+    color: #594a3f;
+  }
+
+  .print-page h2,
+  .print-page .toc-title {
+    font-family: "Playfair Display", serif;
+    font-size: 18pt;
+    color: #1f1612;
+    text-align: left;
+  }
+
+  .print-page .toc-title {
+    text-align: center;
+  }
+
+  .print-page .toc-list {
+    font-size: 12pt;
+    line-height: 2;
+    margin-top: 4mm;
+  }
+
+  .print-page p {
+    font-size: 11pt;
+    line-height: 1.55;
+    text-indent: 6mm;
+    margin-bottom: 3.5mm;
+    text-align: justify;
+    color: #2b1f1a;
+  }
+
+  .print-page .sketch-figure {
+    width: 100%;
+    margin-top: 5mm;
+    padding: 4mm;
+    border: 1px dashed #8c7456;
+    background: #fcfaf6;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-page .sketch-figure svg {
+    max-height: 42mm;
+    width: auto;
+  }
+
+  .print-page .sketch-caption {
+    font-family: "Caveat", cursive;
+    font-size: 13pt;
+    color: #42332a;
+    margin-top: 2mm;
+  }
+
+  .print-page .quotes-list {
+    gap: 3mm;
+    margin-top: 4mm;
+  }
+
+  .print-page .quote-text {
+    transform: none;
+    font-size: 13pt;
+    line-height: 1.35;
+    color: #123c52;
+  }
+
+  .print-page .quote-author {
+    font-size: 10pt;
+    text-indent: 0;
+  }
+
+  .print-page .quote-divider {
+    width: 30mm;
+    margin: 2mm auto;
+  }
+}
